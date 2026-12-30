@@ -5,7 +5,7 @@ Static frontend in `public/`, one Node serverless function in `api/`, Neon Postg
 
 ## Deploy (already connected to GitHub → Vercel)
 
-1. Vercel project `truebite` (repo `TejusSreepad/Zomato-Lite`, framework preset **Other**) builds automatically from `main`.
+1. Vercel project `zomato-lite` (repo `TejusSreepad/Zomato-Lite`, app brand **truebite**, framework preset **Other**) builds automatically from `main`.
 2. Environment variables on Vercel:
    - `DATABASE_URL` — Neon connection string (required)
    - `MODERATOR_PHONES` — comma-separated 10-digit mobiles allowed at `/#mod` (recommended)
