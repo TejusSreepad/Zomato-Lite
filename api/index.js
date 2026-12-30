@@ -1,7 +1,7 @@
-const { neon } = require('@neondatabase/serverless');
+const db = require('../lib/db');
 const make = require('../lib/app');
 let handler;
 module.exports = (req, res) => {
-  if (!handler) { const sql = neon(process.env.DATABASE_URL); handler = make((t, p) => sql.query(t, p)); }
+  if (!handler) handler = make(db());
   return handler(req, res);
 };

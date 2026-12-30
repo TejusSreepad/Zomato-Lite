@@ -1,67 +1,325 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>truebite: Ludhiana restaurant reviews</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>truebite — Ludhiana restaurant reviews</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
-:root{--red:#D12B3A;--line:#e8e8ea;--mut:#5f5f63}
-body{margin:0 auto;max-width:560px;padding:16px;font:15px/1.45 Figtree,sans-serif;color:#1c1c1c;background:#fff}
-h1{margin:0;font-size:28px}h1 a{color:var(--red);text-decoration:none}h2{margin:12px 0 0}
-input,textarea,select{font:inherit;width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:12px;margin:6px 0}
-button,.btn{font:inherit;font-weight:600;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:inherit;cursor:pointer;margin:0 6px 6px 0;display:inline-flex;align-items:center;text-decoration:none}
-.on{border-color:var(--red);background:#fdecee}.main{background:var(--red);border-color:var(--red);color:#fff}
-.card{display:block;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 14px #0000000f;padding:14px;margin:12px 0;color:inherit;text-decoration:none;overflow-wrap:anywhere}
-.badge{background:#1e7a34;color:#fff;border-radius:8px;padding:2px 8px;font-weight:800}.mut{color:var(--mut)}
-img{width:88px;height:88px;object-fit:cover;border-radius:10px;margin-right:6px}
-</style></head><body><h1><a href="#">truebite</a></h1><main id="app"></main>
+:root{--red:#D12B3A;--line:#e5e5e8;--mut:#616167;--green:#1e7a34;--bg:#fafafa}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:600px;padding:14px 14px 60px;font:15px/1.45 Figtree,system-ui,sans-serif;color:#1c1c1c;background:#fff}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:12px}
+h1{margin:0;font-size:27px;letter-spacing:-.5px}h1 a{color:var(--red);text-decoration:none}
+.sub{font-size:12px;color:var(--mut);margin-top:2px}
+h2{margin:16px 0 8px;font-size:21px;line-height:1.25}
+h3{margin:14px 0 6px;font-size:16px}
+input,textarea,select{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;margin:5px 0;background:#fff;color:inherit}
+textarea{resize:vertical}
+label{display:block;font-size:13px;font-weight:600;margin-top:10px}
+button,.btn{font:inherit;font-weight:600;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:inherit;cursor:pointer;margin:0 6px 6px 0;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button:disabled{opacity:.55;cursor:default}
+.on{border-color:var(--red);background:#fdecee;color:var(--red)}
+.main{background:var(--red);border-color:var(--red);color:#fff}
+.danger{border-color:#d12b3a;color:var(--red)}
+.card{display:block;border:1px solid var(--line);border-radius:15px;box-shadow:0 2px 10px #00000008;padding:13px;margin:10px 0;color:inherit;text-decoration:none;overflow-wrap:anywhere;background:#fff}
+a.card:hover{border-color:#c9c9cf}
+.badge{display:inline-block;background:var(--green);color:#fff;border-radius:7px;padding:2px 8px;font-weight:800;font-size:13px}
+.badge.score{background:var(--red)}
+.badge.edit{background:#6b6b73}
+.badge.visit{background:#ececf0;color:#3b3b42}
+.mut{color:var(--mut);font-size:13px}
+.small{font-size:12px}
+.stars{color:#e08a00;font-weight:800;letter-spacing:1px;font-size:16px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.space{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.media{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.media img{width:82px;height:82px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}
+.chips{margin:8px 0}
+.notice{background:#fff8e6;border:1px solid #f0dca8;border-radius:10px;padding:10px 12px;font-size:13px;margin:10px 0}
+.err{color:var(--red);font-size:13px;font-weight:600;min-height:18px}
+.ok{color:var(--green);font-size:13px;font-weight:600}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+#modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:10}
+#modal.open{display:flex}
+#modal .sheet{background:#fff;width:100%;max-width:460px;border-radius:18px 18px 0 0;padding:18px}
+fieldset{border:0;padding:0;margin:0}
+.pill{font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:#fff}
+@media(max-width:360px){body{padding:12px 10px 50px}.media img{width:70px;height:70px}button,.btn{padding:0 9px;font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1><a href="#">truebite</a></h1><div class="sub">Ludhiana · honest, recent reviews</div></div>
+  <div id="authbtn"></div>
+</header>
+<main id="app"></main>
+<div id="modal"><div class="sheet" id="sheet"></div></div>
 <script>
-const app=document.getElementById('app'), $=s=>app.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const app=document.getElementById('app'), modal=document.getElementById('modal'), sheet=document.getElementById('sheet');
+const $=s=>app.querySelector(s), $$=s=>[...app.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const starText=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+let session={user:null,moderator:false};
+
 async function api(query,body){
-  const r=await fetch('/api?'+query,body&&{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const r=await fetch('/api?'+query,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
   const d=await r.json().catch(()=>({error:'Something went wrong. Try again.'}));
-  if(!r.ok)throw Error(d.error);return d;
+  if(!r.ok)throw Error(d.error||'Something went wrong. Try again.');
+  return d;
 }
-const badge=p=>p.score?`<span class="badge">${p.score.toFixed(1)} ★</span>`:`<span class="mut">${p.total?'Not enough ratings':'No reviews yet'}</span>`;
+async function refreshSession(){try{session=await api('a=session')}catch{}renderAuth()}
+function renderAuth(){
+  document.getElementById('authbtn').innerHTML=session.user
+    ? `<button class="pill" id="who">${esc(session.user.phone.slice(0,4)+'•••'+session.user.phone.slice(7))}</button> ${session.moderator?'<a class="pill" href="#mod">Moderation</a>':''}`
+    : '<button class="pill" id="signin">Sign in</button>';
+  const b=document.getElementById('signin'); if(b)b.onclick=()=>openAuth();
+  const w=document.getElementById('who');
+  if(w)w.onclick=async()=>{await api('a=logout',{});session={user:null,moderator:false};renderAuth();route()};
+}
+function closeModal(){modal.classList.remove('open');sheet.innerHTML=''}
+function openAuth(done){
+  let step='phone', phone='';
+  modal.classList.add('open');
+  const draw=msg=>{
+    sheet.innerHTML=`<div class="space"><h2 style="margin:0">Phone sign-in</h2><button id="x" aria-label="Close">✕</button></div>
+      <p class="mut">Reading reviews is open to everyone. Sign in with a phone OTP to post, vote or edit.</p>
+      ${step==='phone'
+        ? `<form id="f"><label>Mobile number<input name="phone" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile" required></label>
+           <button class="main">Send code</button></form>`
+        : `<form id="f"><label>Verification code for +91 ${esc(phone.slice(0,2)+'•••'+phone.slice(7))}<input name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" required></label>
+           <button class="main">Verify &amp; sign in</button><button type="button" id="again">Use another number</button></form>`}
+      ${msg?'<div class="notice">'+esc(msg)+'</div>':''}<div class="err" id="e"></div>`;
+    sheet.querySelector('#x').onclick=closeModal;
+    sheet.querySelector('#f').onsubmit=async ev=>{
+      ev.preventDefault();const btn=sheet.querySelector('button.main');btn.disabled=true;sheet.querySelector('#e').textContent='';
+      try{
+        if(step==='phone'){
+          const d=await api('a=otp',{phone:sheet.querySelector('[name=phone]').value});
+          phone=sheet.querySelector('[name=phone]').value.replace(/\D/g,'').slice(-10);
+          step='code';
+          draw(d.smsSent?'SMS sent. Enter the 6-digit code.':`SMS provider not configured (demo mode). Your code is ${d.devCode}. Add TWILIO_* env vars for real SMS.`);
+        }else{
+          const d=await api('a=verify',{phone,code:sheet.querySelector('[name=code]').value});
+          session={user:d.user,moderator:d.moderator};renderAuth();closeModal();if(done)done();
+        }
+      }catch(x){sheet.querySelector('#e').textContent=x.message;btn.disabled=false}
+    };
+    const again=sheet.querySelector('#again');if(again)again.onclick=()=>{step='phone';draw()};
+  };
+  draw();
+}
+const requireSignIn=done=>{if(session.user)done();else openAuth(done)};
+const badge=p=>p.score!=null?`<span class="badge score">★ ${p.score.toFixed(1)}</span>`:p.total?`<span class="mut">Not enough ratings</span>`:`<span class="mut">No reviews yet. Be the first</span>`;
+const fail=e=>{app.innerHTML=`<p class="err">${esc(e.message)}</p>`};
+
 function home(){
-  app.innerHTML='<h2>Know before you order</h2><input id="q" aria-label="Search" placeholder="Restaurant, cuisine or area in Ludhiana"><div id="list">Loading…</div>';
-  let n=0;
-  const load=async()=>{const mine=++n;try{const l=await api('a=restaurants&q='+encodeURIComponent($('#q').value));if(mine!==n||!$('#list'))return;
-    $('#list').innerHTML=l.map(p=>`<a class="card" href="#${p.id}"><b>${esc(p.name)}</b> ${badge(p)}<br><span class="mut">${esc(p.cuisine)}, ${esc(p.area)}. ${p.total} reviews</span></a>`).join('')||'No restaurant matches that search.';
-  }catch(e){if($('#list'))$('#list').textContent=e.message}};
+  app.innerHTML=`<h2>Know before you order</h2>
+    <input id="q" aria-label="Search restaurants, dishes or areas" placeholder="Restaurant, dish or area in Ludhiana">
+    <div id="list" class="mut">Loading…</div>`;
+  let seq=0;
+  const load=async()=>{
+    const mine=++seq;
+    try{
+      const list=await api('a=restaurants&q='+encodeURIComponent($('#q').value));
+      if(mine!==seq||!$('#list'))return;
+      $('#list').className='';
+      $('#list').innerHTML=list.map(p=>`<a class="card" href="#${p.id}">
+        <div class="space"><b>${esc(p.name)}</b> ${badge(p)}</div>
+        <div class="mut">${esc(p.cuisine)}, ${esc(p.area)} · ${p.total} review${p.total===1?'':'s'}</div>
+        ${p.dishes&&p.dishes.length?`<div class="mut small">Dishes: ${esc(p.dishes.join(', '))}</div>`:''}</a>`).join('')
+        || '<p>No restaurant matches that search. Try a dish, area or different spelling.</p>';
+    }catch(e){if($('#list')){$('#list').className='err';$('#list').textContent=e.message}}
+  };
   $('#q').oninput=load;load();
 }
+
 async function place(id){
-  const s={sort:'latest',stars:0,photos:'',offset:0};
+  const s={sort:'latest',stars:0,photos:0,verified:0,visit:'',offset:0};
   app.textContent='Loading…';
   const draw=async()=>{
-    const d=await api(`a=reviews&id=${id}&`+new URLSearchParams(s));
+    const params=new URLSearchParams({a:'reviews',id});
+    for(const [k,v] of Object.entries(s))if(v)params.set(k,v);
+    const d=await api(params.toString());
     if(location.hash!=='#'+id)return;
-    const p=d.place, chip=(k,v,label)=>`<button data-k="${k}" data-v="${v}" class="${String(s[k])===String(v)?'on':''}">${label}</button>`;
-    app.innerHTML=`<h2>${esc(p.name)} ${badge(p)}</h2><p class="mut">${esc(p.cuisine)}, ${esc(p.area)}. ${p.total} reviews</p>
-    <a class="btn main" href="https://www.zomato.com/ludhiana" target="_blank" rel="noopener">Order on Zomato</a><a class="btn" href="#add-${id}">Add review</a>
-    <div>${[5,4,3,2,1].map(n=>chip('stars',s.stars===n?0:n,`${n} ★ (${d.breakdown.find(b=>b.rating===n)?.n||0})`).replace('class=""',s.stars===n?'class="on"':'class=""')).join('')}</div>
-    <div>${['latest','highest','lowest','relevant'].map(v=>chip('sort',v,v[0].toUpperCase()+v.slice(1))).join('')}${chip('photos',s.photos?'':'1','With photos')}</div>
-    ${s.sort==='relevant'?'<p class="mut">Ranked by recency, helpful votes and detail. Stars do not affect it.</p>':''}
-    ${d.reviews.map(r=>`<div class="card"><b>${esc(r.author)}</b> <span class="mut">${new Date(r.created_at).toLocaleDateString('en-IN')}</span><br><span class="badge">${r.rating} ★</span><p>${esc(r.comment)}</p>${r.media.map(m=>`<img src="${esc(m)}" alt="Customer photo">`).join('')}<div><button data-a="helpful" data-id="${r.id}">Helpful (${r.helpful})</button><button data-a="report" data-id="${r.id}">Report</button></div></div>`).join('')||'<p>No reviews to show.</p>'}
-    ${s.offset?chip('offset',s.offset-10,'Newer page'):''}${d.more?chip('offset',s.offset+10,'Next 10'):''}`;
-    app.querySelectorAll('button').forEach(b=>b.onclick=async()=>{
-      const {k,v,a}=b.dataset;
-      if(a){b.disabled=true;try{await api('a='+a,{id:b.dataset.id});b.textContent=a==='report'?'Reported':'Marked helpful'}catch(e){b.textContent=e.message}return}
-      s[k]=k==='stars'||k==='offset'?Number(v):v;if(k!=='offset')s.offset=0;draw().catch(fail);
+    const p=d.place;
+    const chip=(k,v,label,on)=>`<button data-k="${k}" data-v="${esc(v)}" class="${on?'on':''}">${label}</button>`;
+    const breakdown=[5,4,3,2,1].map(n=>{
+      const cnt=d.breakdown.find(b=>b.rating===n)?.n||0;
+      return chip('stars',s.stars===n?0:n,`${n} ★ (${cnt})`,s.stars===n);
+    }).join('');
+    const sorts=['latest','highest','lowest','relevant'].map(v=>chip('sort',v,v[0].toUpperCase()+v.slice(1),s.sort===v)).join('');
+    const filters=chip('photos',s.photos?0:1,'With photos',!!s.photos)
+      +chip('verified',s.verified?0:1,'Verified only',!!s.verified)
+      +chip('visit',s.visit==='delivery'?'':'delivery','Delivery',s.visit==='delivery')
+      +chip('visit',s.visit==='dine-in'?'':'dine-in','Dine-in',s.visit==='dine-in');
+    const card=r=>{
+      const subs=[['taste','Taste'],['quantity','Quantity'],['packaging','Packaging'],['delivery','Delivery'],['value','Value']]
+        .filter(([k])=>r[k]!=null).map(([k,l])=>`${l} ${r[k]}/5`).join(' · ');
+      return `<div class="card">
+        <div class="space"><b>${esc(r.author)}</b></div>
+        <div class="stars">${starText(r.rating)} <span class="mut small">${r.rating}/5</span></div>
+        <div class="mut">${new Date(r.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</div>
+        <div class="row" style="margin:5px 0">
+          ${r.verified?'<span class="badge">✓ Verified order</span>':''}
+          ${r.edited_at?'<span class="badge edit">Edited</span>':''}
+          <span class="badge visit">${r.visit_type==='dine-in'?'Dine-in':'Delivery'}</span>
+          ${r.verification_status==='pending'?'<span class="mut small">Proof under review</span>':''}
+          ${subs?`<span class="mut small">${esc(subs)}</span>`:''}
+        </div>
+        ${r.comment?`<p style="margin:4px 0">${esc(r.comment)}</p>`:''}
+        ${r.media&&r.media.length?`<div class="media">${r.media.map(m=>`<img src="${esc(m)}" alt="Customer photo" loading="lazy">`).join('')}</div>`:''}
+        <div class="row">
+          <button data-a="helpful" data-id="${r.id}" ${r.votedHelpful?'disabled':''}>Helpful (${r.helpful})</button>
+          <button data-a="report" data-id="${r.id}" ${r.reported?'disabled':''}>${r.reported?'Reported':'Report'}</button>
+          ${r.canEdit?`<button data-a="edit" data-id="${r.id}">Edit</button><button class="danger" data-a="delete" data-id="${r.id}">Delete</button>`:''}
+        </div></div>`;
+    };
+    app.innerHTML=`<div class="row"><a class="btn small" href="#">← All restaurants</a></div>
+      <div class="space"><h2 style="margin:8px 0 4px">${esc(p.name)}</h2>${badge(p)}</div>
+      <div class="mut">${esc(p.cuisine)}, ${esc(p.area)} · ${p.total} review${p.total===1?'':'s'}</div>
+      <div style="margin:10px 0"><a class="btn main" href="${esc(p.order_url||'https://www.zomato.com/ludhiana')}" target="_blank" rel="noopener noreferrer">Order on Zomato ↗</a>
+      <a class="btn" href="#add-${p.id}">Add review</a></div>
+      <h3>Rating breakdown</h3><div class="chips">${breakdown}</div>
+      <h3>Sort &amp; filter</h3><div class="chips">${sorts}</div><div class="chips">${filters}</div>
+      ${s.sort==='relevant'?'<p class="mut small">Most relevant ranks verified reviews, recent reviews, helpful votes and reviews with detail or photos higher. Star value never affects rank.</p>':''}
+      <hr><h3>Reviews</h3>
+      ${d.reviews.map(card).join('')||'<p class="mut">No reviews match these filters.</p>'}
+      <div class="chips">${s.offset?chip('offset',s.offset-10,'← Newer page',false):''}${d.more?chip('offset',s.offset+10,'Next 10 →',false):''}</div>`;
+    $$('button').forEach(b=>b.onclick=async()=>{
+      const {k,v,a,aid,rid}=b.dataset;
+      if(a==='helpful'||a==='report'){
+        return requireSignIn(async()=>{
+          b.disabled=true;try{const res=await api('a='+a,{id:Number(rid||b.dataset.id)});
+            b.textContent=a==='report'?'Reported':`Helpful (${res.counted?'+1':'already'})`}catch(e){b.textContent=e.message;b.disabled=false}
+        });
+      }
+      if(a==='edit')return editReview(Number(rid||b.dataset.id),id);
+      if(a==='delete'){
+        if(!confirm('Delete your review?'))return;
+        return requireSignIn(async()=>{try{await api('a=review-delete',{id:Number(rid||b.dataset.id)});draw().catch(fail)}catch(e){fail(e)}});
+      }
+      s[k]=(k==='stars'||k==='offset')?Number(v):v;
+      if(k!=='offset')s.offset=0;
+      draw().catch(fail);
     });
   };
   draw().catch(fail);
 }
-const fail=e=>{app.textContent=e.message};
-const shrink=async f=>{const i=await createImageBitmap(f),k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)};
+
+const shrink=async file=>{
+  let bitmap;
+  if(window.createImageBitmap)bitmap=await createImageBitmap(file,{imageOrientation:'from-image'});
+  else{
+    const url=URL.createObjectURL(file);
+    bitmap=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+    URL.revokeObjectURL(url);
+  }
+  const k=Math.min(1,900/Math.max(bitmap.width,bitmap.height));
+  const c=document.createElement('canvas');c.width=Math.round(bitmap.width*k);c.height=Math.round(bitmap.height*k);
+  c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',.72); // Re-encoding strips EXIF/GPS location metadata.
+};
+
 function add(id){
-  app.innerHTML=`<h2>Rate your order</h2><form><label>Your name (optional)<input name="author" maxlength="40"></label><label>Stars<select name="rating" required><option value="">Choose</option>${[5,4,3,2,1].map(n=>`<option value="${n}">${'★'.repeat(n)} ${n}</option>`).join('')}</select></label><label>Comment (optional)<textarea name="comment" rows="4" maxlength="1000"></textarea></label><label>Photos (up to 5)<input type="file" name="photos" accept="image/*" multiple></label><button class="main">Post review</button><a class="btn" href="#${id}">Cancel</a><p role="alert"></p></form>`;
-  const form=$('form');
-  form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector('button'),msg=form.querySelector('p');btn.disabled=true;
-    try{const files=[...form.elements.photos.files];if(files.length>5)throw Error('Add up to 5 photos.');
-      await api('a=review',{restaurant_id:id,author:form.elements.author.value,rating:Number(form.elements.rating.value),comment:form.elements.comment.value,media:await Promise.all(files.map(shrink))});
-      location.hash=id;
-    }catch(x){msg.textContent=x.message;btn.disabled=false}
-  };
+  app.textContent='Loading…';
+  api('a=reviews&id='+id).then(d=>{
+    const p=d.place;
+    app.innerHTML=`<div class="row"><a class="btn small" href="#${p.id}">← Back</a></div>
+      <h2>Rate ${esc(p.name)}</h2>
+      <form id="f"><label>Your name (optional)<input name="author" maxlength="40" placeholder="Defaults to Verified customer"></label>
+      <label>Stars *<select name="rating" required><option value="">Choose 1 to 5</option>${[5,4,3,2,1].map(n=>`<option value="${n}">${starText(n)} ${n}</option>`).join('')}</select></label>
+      <label>Visit type<select name="visit_type"><option value="delivery">Delivery</option><option value="dine-in">Dine-in</option></select></label>
+      <label>Comment (optional, up to 1,000 characters)<textarea name="comment" rows="4" maxlength="1000"></textarea></label>
+      <label>Order / bill number (optional — one review per order)<input name="order_key" maxlength="60"></label>
+      <label>Dish tags (optional, comma separated)<input name="dishes" placeholder="Butter chicken, Naan"></label>
+      <label>Sub-ratings (optional)</label>
+      <div class="row">${[['taste','Taste'],['quantity','Quantity'],['packaging','Packaging'],['delivery','Delivery'],['value','Value']].map(([k,l])=>
+        `<label class="small" style="width:calc(33% - 6px);min-width:96px">${l}<select name="${k}"><option value="">–</option>${[1,2,3,4,5].map(n=>`<option>${n}</option>`).join('')}</select></label>`).join('')}</div>
+      <label>Photos (up to 5, location metadata removed)<input type="file" name="photos" accept="image/*" multiple></label>
+      <label>Proof of order (optional — bill or order screenshot)<input type="file" name="proof" accept="image/*"></label>
+      <p class="mut small">Proof is private, checked by a moderator for a "Verified order" badge, then deleted. Your review is published whether or not you upload proof.</p>
+      <div class="err" id="e"></div><button class="main">Post review</button><a class="btn" href="#${p.id}">Cancel</a></form>`;
+    const form=$('#f');
+    form.onsubmit=ev=>{
+      ev.preventDefault();
+      requireSignIn(async()=>{
+        const btn=form.querySelector('button.main'),msg=$('#e');btn.disabled=true;msg.textContent='';
+        try{
+          const files=[...form.elements.photos.files];
+          if(files.length>5)throw Error('Add up to 5 photos.');
+          const proofFile=form.elements.proof.files[0];
+          const body={restaurant_id:Number(id),author:form.elements.author.value,
+            rating:Number(form.elements.rating.value),visit_type:form.elements.visit_type.value,
+            comment:form.elements.comment.value,order_key:form.elements.order_key.value,
+            dishes:form.elements.dishes.value.split(',').map(s=>s.trim()).filter(Boolean),
+            media:await Promise.all(files.map(shrink)),
+            proof:proofFile?await shrink(proofFile):null};
+          for(const k of ['taste','quantity','packaging','delivery','value'])body[k]=form.elements[k].value;
+          await api('a=review',body);
+          location.hash=String(id);
+        }catch(x){msg.textContent=x.message;btn.disabled=false}
+      });
+    };
+  }).catch(fail);
 }
-function route(){const h=location.hash.slice(1);if(/^add-\d+$/.test(h))add(Number(h.slice(4)));else if(/^\d+$/.test(h))place(h);else home()}
-onhashchange=route;route();
-</script></body></html>
+
+function editReview(id,placeId){
+  app.innerHTML=`<h2>Edit your review</h2><form id="ef">
+    <label>Stars<select name="rating">${[5,4,3,2,1].map(n=>`<option value="${n}">${starText(n)} ${n}</option>`).join('')}</select></label>
+    <label>Comment<textarea name="comment" rows="4" maxlength="1000"></textarea></label>
+    <div class="err" id="e"></div><button class="main">Save changes</button><a class="btn" href="#${placeId}">Cancel</a></form>`;
+  api('a=reviews&id='+placeId+'&offset=0').then(async d=>{
+    const r=d.reviews.find(x=>x.id===id);
+    if(!r){fail(Error('Review not found.'));return}
+    const f=$('#ef');f.elements.rating.value=r.rating;f.elements.comment.value=r.comment;
+    f.onsubmit=async ev=>{ev.preventDefault();try{
+      await api('a=review-edit',{id,rating:Number(f.elements.rating.value),comment:f.elements.comment.value});
+      location.hash=String(placeId);
+    }catch(x){$('#e').textContent=x.message}};
+  }).catch(fail);
+}
+
+async function moderation(){
+  app.innerHTML='<h2>Moderation</h2><div id="m" class="mut">Loading…</div>';
+  if(!session.user){$('#m').innerHTML='<button class="main" id="s">Sign in as moderator</button>';$('#s').onclick=()=>openAuth(moderation);return}
+  if(!session.moderator){$('#m').innerHTML='<p>This phone number is not in MODERATOR_PHONES.</p>';return}
+  const d=await api('a=moderation');
+  $('#m').className='';
+  $('#m').innerHTML=`
+    ${d.spikes.length?'<div class="notice"><b>Spike alerts (last 24h)</b><br>'+d.spikes.map(x=>`${esc(x.name)}: ${x.n} reviews, avg ${x.avg_rating} ★`).join('<br>')+'</div>':''}
+    <h3>Pending verification proofs (${d.proofs.length})</h3>
+    <p class="mut small">Check that the bill or order screenshot matches the review. Proof is deleted after your decision.</p>
+    ${d.proofs.map(x=>`<div class="card"><b>${esc(x.restaurant)}</b> · ${esc(x.author)} · ${x.rating} ★<br>
+      <span class="mut">${esc(x.comment||'(no comment)')}</span>
+      <div class="media"><img src="${esc(x.image_data)}" alt="Order proof"></div>
+      <button data-m="proof" data-decision="approve" data-id="${x.id}" class="main">Approve verified</button>
+      <button data-m="proof" data-decision="reject" data-id="${x.id}">Reject</button></div>`).join('')||'<p class="mut">None pending.</p>'}
+    <h3>Reported reviews (${d.reported.length})</h3>
+    <p class="mut small">Negative reviews are never removed for being negative — only abuse, fake or off-topic content.</p>
+    ${d.reported.map(x=>`<div class="card"><b>${esc(x.restaurant)}</b> · ${esc(x.author)} · ${x.rating} ★ · ${x.reports} report(s)<br>
+      <span>${esc(x.comment||'(no comment)')}</span><br>
+      <button data-m="review" data-action="dismiss" data-id="${x.id}">Dismiss reports</button>
+      <button data-m="review" data-action="delete" data-id="${x.id}" class="danger">Delete review</button></div>`).join('')||'<p class="mut">No reported reviews.</p>'}`;
+  $$('button[data-m]').forEach(b=>b.onclick=async()=>{
+    b.disabled=true;
+    try{
+      await api(b.dataset.m==='proof'?'a=moderate-proof':'a=moderate-review',
+        b.dataset.m==='proof'?{id:Number(b.dataset.id),decision:b.dataset.decision}:{id:Number(b.dataset.id),action:b.dataset.action});
+      moderation();
+    }catch(e){b.textContent=e.message;b.disabled=false}
+  });
+}
+
+function route(){
+  const h=location.hash.slice(1);
+  if(h==='mod')moderation().catch(fail);
+  else if(/^add-\d+$/.test(h))add(Number(h.slice(4)));
+  else if(/^\d+$/.test(h))place(h);
+  else home();
+}
+onhashchange=route;
+refreshSession().then(route);
+</script>
+</body>
+</html>

@@ -1,1 +1,10 @@
-{"name":"zomato-lite","private":true,"dependencies":{"@neondatabase/serverless":"1.0.2"}}
+{
+  "name": "truebite",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Honest, recent restaurant reviews in Ludhiana",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.2"
+  }
+}
