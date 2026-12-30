@@ -1,4 +1,4 @@
--- truebite (Zomato-Lite) schema. Safe to run repeatedly on an existing Neon database.
+-- Zomato-Lite (shown as "Zomato-Lite") schema. Safe to run repeatedly on an existing Neon database.
 create table if not exists restaurants(
   id serial primary key,
   name text not null unique,
@@ -10,34 +10,9 @@ create table if not exists restaurants(
 alter table restaurants add column if not exists dishes text[] not null default '{}';
 alter table restaurants add column if not exists order_url text;
 
-create table if not exists users(
-  id serial primary key,
-  phone text not null unique,
-  created_at timestamptz not null default now()
-);
-
-create table if not exists otps(
-  id serial primary key,
-  phone text not null,
-  code_hash text not null,
-  ip_hash text,
-  attempts int not null default 0,
-  expires_at timestamptz not null,
-  created_at timestamptz not null default now()
-);
-alter table otps add column if not exists ip_hash text;
-
-create table if not exists sessions(
-  token_hash text primary key,
-  user_id int not null references users(id) on delete cascade,
-  expires_at timestamptz not null,
-  created_at timestamptz not null default now()
-);
-
 create table if not exists reviews(
   id serial primary key,
   restaurant_id int not null references restaurants(id) on delete cascade,
-  user_id int references users(id) on delete set null,
   author text not null,
   rating int not null check(rating between 1 and 5),
   comment text not null default '',
@@ -47,7 +22,7 @@ create table if not exists reviews(
   ip_hash text,
   created_at timestamptz not null default now()
 );
-alter table reviews add column if not exists user_id int references users(id) on delete set null;
+alter table reviews add column if not exists visitor_key text;
 alter table reviews add column if not exists verified boolean not null default false;
 alter table reviews add column if not exists verification_status text not null default 'none';
 alter table reviews add column if not exists edited_at timestamptz;
@@ -59,41 +34,49 @@ alter table reviews add column if not exists packaging int;
 alter table reviews add column if not exists delivery int;
 alter table reviews add column if not exists value int;
 alter table reviews add column if not exists dishes text[] not null default '{}';
+-- Remove legacy phone-sign-in columns/indexes.
+alter table reviews drop column if exists user_id;
+drop index if exists one_review_per_user_restaurant_day;
+drop index if exists one_review_per_order;
+drop index if exists reviews_by_user;
 
 create table if not exists verification_proofs(
   id serial primary key,
   review_id int not null references reviews(id) on delete cascade,
-  user_id int not null references users(id) on delete cascade,
+  visitor_key text,
   image_data text, -- cleared to NULL as soon as a moderator approves or rejects
   status text not null default 'pending',
   note text not null default '',
   created_at timestamptz not null default now(),
   reviewed_at timestamptz
 );
-alter table verification_proofs alter column image_data drop not null;
+alter table verification_proofs add column if not exists visitor_key text;
+alter table verification_proofs drop column if exists user_id;
 
 create table if not exists review_votes(
   review_id int not null references reviews(id) on delete cascade,
-  user_id int not null references users(id) on delete cascade,
+  voter_key text,
   kind text not null check(kind in ('helpful','report')),
-  created_at timestamptz not null default now(),
-  primary key(review_id, user_id, kind)
+  created_at timestamptz not null default now()
 );
+alter table review_votes add column if not exists voter_key text;
+alter table review_votes drop column if exists user_id;
+alter table review_votes drop constraint if exists review_votes_pkey;
+drop table if exists otps;
+drop table if exists sessions;
+drop table if exists users;
 
 create index if not exists reviews_by_restaurant on reviews(restaurant_id, created_at desc);
-create index if not exists reviews_by_user on reviews(user_id, created_at desc);
 create index if not exists proofs_by_status on verification_proofs(status, created_at desc);
-create index if not exists sessions_by_user on sessions(user_id);
-create index if not exists otps_by_phone on otps(phone, created_at desc);
-
--- One review per user per restaurant per day.
-create unique index if not exists one_review_per_user_restaurant_day
-  on reviews(user_id, restaurant_id, ((created_at at time zone 'utc')::date))
-  where user_id is not null;
--- One review per order (bill / order id), when supplied.
-create unique index if not exists one_review_per_order
-  on reviews(user_id, order_key)
-  where user_id is not null and order_key is not null and order_key <> '';
+create unique index if not exists one_review_per_visitor_restaurant_day
+  on reviews(visitor_key, restaurant_id, ((created_at at time zone 'utc')::date))
+  where visitor_key is not null;
+create unique index if not exists one_review_per_visitor_order
+  on reviews(visitor_key, order_key)
+  where visitor_key is not null and order_key is not null and order_key <> '';
+create unique index if not exists one_vote_per_visitor
+  on review_votes(review_id, voter_key, kind)
+  where voter_key is not null;
 
 insert into restaurants(name, cuisine, area, dishes) values
   ('Punjab Spice House (sample)','North Indian','Model Town',array['Butter Chicken','Paneer Tikka','Naan']),

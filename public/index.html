@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>truebite — Ludhiana restaurant reviews</title>
+<title>Zomato-Lite — Ludhiana restaurant reviews</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
-:root{--red:#D12B3A;--line:#e5e5e8;--mut:#616167;--green:#1e7a34;--bg:#fafafa}
+:root{--red:#D12B3A;--line:#e5e5e8;--mut:#616167;--green:#1e7a34}
 *{box-sizing:border-box}
 body{margin:0 auto;max-width:600px;padding:14px 14px 60px;font:15px/1.45 Figtree,system-ui,sans-serif;color:#1c1c1c;background:#fff}
-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:12px}
-h1{margin:0;font-size:27px;letter-spacing:-.5px}h1 a{color:var(--red);text-decoration:none}
-.sub{font-size:12px;color:var(--mut);margin-top:2px}
+header{border-bottom:1px solid var(--line);padding-bottom:12px}
+h1{margin:0;font-size:26px;letter-spacing:-.5px;line-height:1.2}h1 a{color:var(--red);text-decoration:none}
+.sub{font-size:12px;color:var(--mut);margin-top:3px}
 h2{margin:16px 0 8px;font-size:21px;line-height:1.25}
 h3{margin:14px 0 6px;font-size:16px}
 input,textarea,select{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;margin:5px 0;background:#fff;color:inherit}
@@ -38,78 +38,31 @@ a.card:hover{border-color:#c9c9cf}
 .chips{margin:8px 0}
 .notice{background:#fff8e6;border:1px solid #f0dca8;border-radius:10px;padding:10px 12px;font-size:13px;margin:10px 0}
 .err{color:var(--red);font-size:13px;font-weight:600;min-height:18px}
-.ok{color:var(--green);font-size:13px;font-weight:600}
 hr{border:0;border-top:1px solid var(--line);margin:16px 0}
-#modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:10}
-#modal.open{display:flex}
-#modal .sheet{background:#fff;width:100%;max-width:460px;border-radius:18px 18px 0 0;padding:18px}
-fieldset{border:0;padding:0;margin:0}
-.pill{font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:#fff}
-@media(max-width:360px){body{padding:12px 10px 50px}.media img{width:70px;height:70px}button,.btn{padding:0 9px;font-size:13px}}
+@media(max-width:360px){body{padding:12px 10px 50px}h1{font-size:23px}.media img{width:70px;height:70px}button,.btn{padding:0 9px;font-size:13px}}
 </style>
 </head>
 <body>
 <header>
-  <div><h1><a href="#">truebite</a></h1><div class="sub">Ludhiana · honest, recent reviews</div></div>
-  <div id="authbtn"></div>
+  <h1><a href="#">Zomato-Lite</a></h1>
+  <div class="sub">Ludhiana · honest, recent reviews</div>
 </header>
 <main id="app"></main>
-<div id="modal"><div class="sheet" id="sheet"></div></div>
 <script>
-const app=document.getElementById('app'), modal=document.getElementById('modal'), sheet=document.getElementById('sheet');
+const app=document.getElementById('app');
 const $=s=>app.querySelector(s), $$=s=>[...app.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const starText=n=>'★'.repeat(n)+'☆'.repeat(5-n);
-let session={user:null,moderator:false};
 
-async function api(query,body){
-  const r=await fetch('/api?'+query,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+async function api(query,body,token){
+  const headers={};
+  if(body)headers['content-type']='application/json';
+  if(token)headers['x-moderator-token']=token;
+  const r=await fetch('/api?'+query,body?{method:'POST',headers,body:JSON.stringify(body)}:{headers});
   const d=await r.json().catch(()=>({error:'Something went wrong. Try again.'}));
   if(!r.ok)throw Error(d.error||'Something went wrong. Try again.');
   return d;
 }
-async function refreshSession(){try{session=await api('a=session')}catch{}renderAuth()}
-function renderAuth(){
-  document.getElementById('authbtn').innerHTML=session.user
-    ? `<button class="pill" id="who">${esc(session.user.phone.slice(0,4)+'•••'+session.user.phone.slice(7))}</button> ${session.moderator?'<a class="pill" href="#mod">Moderation</a>':''}`
-    : '<button class="pill" id="signin">Sign in</button>';
-  const b=document.getElementById('signin'); if(b)b.onclick=()=>openAuth();
-  const w=document.getElementById('who');
-  if(w)w.onclick=async()=>{await api('a=logout',{});session={user:null,moderator:false};renderAuth();route()};
-}
-function closeModal(){modal.classList.remove('open');sheet.innerHTML=''}
-function openAuth(done){
-  let step='phone', phone='';
-  modal.classList.add('open');
-  const draw=msg=>{
-    sheet.innerHTML=`<div class="space"><h2 style="margin:0">Phone sign-in</h2><button id="x" aria-label="Close">✕</button></div>
-      <p class="mut">Reading reviews is open to everyone. Sign in with a phone OTP to post, vote or edit.</p>
-      ${step==='phone'
-        ? `<form id="f"><label>Mobile number<input name="phone" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile" required></label>
-           <button class="main">Send code</button></form>`
-        : `<form id="f"><label>Verification code for +91 ${esc(phone.slice(0,2)+'•••'+phone.slice(7))}<input name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" required></label>
-           <button class="main">Verify &amp; sign in</button><button type="button" id="again">Use another number</button></form>`}
-      ${msg?'<div class="notice">'+esc(msg)+'</div>':''}<div class="err" id="e"></div>`;
-    sheet.querySelector('#x').onclick=closeModal;
-    sheet.querySelector('#f').onsubmit=async ev=>{
-      ev.preventDefault();const btn=sheet.querySelector('button.main');btn.disabled=true;sheet.querySelector('#e').textContent='';
-      try{
-        if(step==='phone'){
-          const d=await api('a=otp',{phone:sheet.querySelector('[name=phone]').value});
-          phone=sheet.querySelector('[name=phone]').value.replace(/\D/g,'').slice(-10);
-          step='code';
-          draw(d.smsSent?'SMS sent. Enter the 6-digit code.':`SMS provider not configured (demo mode). Your code is ${d.devCode}. Add TWILIO_* env vars for real SMS.`);
-        }else{
-          const d=await api('a=verify',{phone,code:sheet.querySelector('[name=code]').value});
-          session={user:d.user,moderator:d.moderator};renderAuth();closeModal();if(done)done();
-        }
-      }catch(x){sheet.querySelector('#e').textContent=x.message;btn.disabled=false}
-    };
-    const again=sheet.querySelector('#again');if(again)again.onclick=()=>{step='phone';draw()};
-  };
-  draw();
-}
-const requireSignIn=done=>{if(session.user)done();else openAuth(done)};
 const badge=p=>p.score!=null?`<span class="badge score">★ ${p.score.toFixed(1)}</span>`:p.total?`<span class="mut">Not enough ratings</span>`:`<span class="mut">No reviews yet. Be the first</span>`;
 const fail=e=>{app.innerHTML=`<p class="err">${esc(e.message)}</p>`};
 
@@ -189,15 +142,15 @@ async function place(id){
     $$('button').forEach(b=>b.onclick=async()=>{
       const {k,v,a,aid,rid}=b.dataset;
       if(a==='helpful'||a==='report'){
-        return requireSignIn(async()=>{
-          b.disabled=true;try{const res=await api('a='+a,{id:Number(rid||b.dataset.id)});
-            b.textContent=a==='report'?'Reported':`Helpful (${res.counted?'+1':'already'})`}catch(e){b.textContent=e.message;b.disabled=false}
-        });
+        b.disabled=true;try{const res=await api('a='+a,{id:Number(rid||b.dataset.id)});
+          b.textContent=a==='report'?'Reported':`Helpful (${res.counted?'+1':'already'})`}catch(e){b.textContent=e.message;b.disabled=false}
+        return;
       }
       if(a==='edit')return editReview(Number(rid||b.dataset.id),id);
       if(a==='delete'){
         if(!confirm('Delete your review?'))return;
-        return requireSignIn(async()=>{try{await api('a=review-delete',{id:Number(rid||b.dataset.id)});draw().catch(fail)}catch(e){fail(e)}});
+        try{await api('a=review-delete',{id:Number(rid||b.dataset.id)});draw().catch(fail)}catch(e){fail(e)}
+        return;
       }
       s[k]=(k==='stars'||k==='offset')?Number(v):v;
       if(k!=='offset')s.offset=0;
@@ -227,7 +180,8 @@ function add(id){
     const p=d.place;
     app.innerHTML=`<div class="row"><a class="btn small" href="#${p.id}">← Back</a></div>
       <h2>Rate ${esc(p.name)}</h2>
-      <form id="f"><label>Your name (optional)<input name="author" maxlength="40" placeholder="Defaults to Verified customer"></label>
+      <p class="mut small">No sign-in needed. One review per restaurant per day from this browser.</p>
+      <form id="f"><label>Your name (optional)<input name="author" maxlength="40" placeholder="Anonymous"></label>
       <label>Stars *<select name="rating" required><option value="">Choose 1 to 5</option>${[5,4,3,2,1].map(n=>`<option value="${n}">${starText(n)} ${n}</option>`).join('')}</select></label>
       <label>Visit type<select name="visit_type"><option value="delivery">Delivery</option><option value="dine-in">Dine-in</option></select></label>
       <label>Comment (optional, up to 1,000 characters)<textarea name="comment" rows="4" maxlength="1000"></textarea></label>
@@ -241,25 +195,23 @@ function add(id){
       <p class="mut small">Proof is private, checked by a moderator for a "Verified order" badge, then deleted. Your review is published whether or not you upload proof.</p>
       <div class="err" id="e"></div><button class="main">Post review</button><a class="btn" href="#${p.id}">Cancel</a></form>`;
     const form=$('#f');
-    form.onsubmit=ev=>{
+    form.onsubmit=async ev=>{
       ev.preventDefault();
-      requireSignIn(async()=>{
-        const btn=form.querySelector('button.main'),msg=$('#e');btn.disabled=true;msg.textContent='';
-        try{
-          const files=[...form.elements.photos.files];
-          if(files.length>5)throw Error('Add up to 5 photos.');
-          const proofFile=form.elements.proof.files[0];
-          const body={restaurant_id:Number(id),author:form.elements.author.value,
-            rating:Number(form.elements.rating.value),visit_type:form.elements.visit_type.value,
-            comment:form.elements.comment.value,order_key:form.elements.order_key.value,
-            dishes:form.elements.dishes.value.split(',').map(s=>s.trim()).filter(Boolean),
-            media:await Promise.all(files.map(shrink)),
-            proof:proofFile?await shrink(proofFile):null};
-          for(const k of ['taste','quantity','packaging','delivery','value'])body[k]=form.elements[k].value;
-          await api('a=review',body);
-          location.hash=String(id);
-        }catch(x){msg.textContent=x.message;btn.disabled=false}
-      });
+      const btn=form.querySelector('button.main'),msg=$('#e');btn.disabled=true;msg.textContent='';
+      try{
+        const files=[...form.elements.photos.files];
+        if(files.length>5)throw Error('Add up to 5 photos.');
+        const proofFile=form.elements.proof.files[0];
+        const body={restaurant_id:Number(id),author:form.elements.author.value,
+          rating:Number(form.elements.rating.value),visit_type:form.elements.visit_type.value,
+          comment:form.elements.comment.value,order_key:form.elements.order_key.value,
+          dishes:form.elements.dishes.value.split(',').map(s=>s.trim()).filter(Boolean),
+          media:await Promise.all(files.map(shrink)),
+          proof:proofFile?await shrink(proofFile):null};
+        for(const k of ['taste','quantity','packaging','delivery','value'])body[k]=form.elements[k].value;
+        await api('a=review',body);
+        location.hash=String(id);
+      }catch(x){msg.textContent=x.message;btn.disabled=false}
     };
   }).catch(fail);
 }
@@ -281,34 +233,45 @@ function editReview(id,placeId){
 }
 
 async function moderation(){
-  app.innerHTML='<h2>Moderation</h2><div id="m" class="mut">Loading…</div>';
-  if(!session.user){$('#m').innerHTML='<button class="main" id="s">Sign in as moderator</button>';$('#s').onclick=()=>openAuth(moderation);return}
-  if(!session.moderator){$('#m').innerHTML='<p>This phone number is not in MODERATOR_PHONES.</p>';return}
-  const d=await api('a=moderation');
-  $('#m').className='';
-  $('#m').innerHTML=`
-    ${d.spikes.length?'<div class="notice"><b>Spike alerts (last 24h)</b><br>'+d.spikes.map(x=>`${esc(x.name)}: ${x.n} reviews, avg ${x.avg_rating} ★`).join('<br>')+'</div>':''}
-    <h3>Pending verification proofs (${d.proofs.length})</h3>
-    <p class="mut small">Check that the bill or order screenshot matches the review. Proof is deleted after your decision.</p>
-    ${d.proofs.map(x=>`<div class="card"><b>${esc(x.restaurant)}</b> · ${esc(x.author)} · ${x.rating} ★<br>
-      <span class="mut">${esc(x.comment||'(no comment)')}</span>
-      <div class="media"><img src="${esc(x.image_data)}" alt="Order proof"></div>
-      <button data-m="proof" data-decision="approve" data-id="${x.id}" class="main">Approve verified</button>
-      <button data-m="proof" data-decision="reject" data-id="${x.id}">Reject</button></div>`).join('')||'<p class="mut">None pending.</p>'}
-    <h3>Reported reviews (${d.reported.length})</h3>
-    <p class="mut small">Negative reviews are never removed for being negative — only abuse, fake or off-topic content.</p>
-    ${d.reported.map(x=>`<div class="card"><b>${esc(x.restaurant)}</b> · ${esc(x.author)} · ${x.rating} ★ · ${x.reports} report(s)<br>
-      <span>${esc(x.comment||'(no comment)')}</span><br>
-      <button data-m="review" data-action="dismiss" data-id="${x.id}">Dismiss reports</button>
-      <button data-m="review" data-action="delete" data-id="${x.id}" class="danger">Delete review</button></div>`).join('')||'<p class="mut">No reported reviews.</p>'}`;
-  $$('button[data-m]').forEach(b=>b.onclick=async()=>{
-    b.disabled=true;
+  const token=sessionStorage.getItem('modToken')||'';
+  app.innerHTML=`<h2>Moderation</h2>
+    <form id="tf"><label>Moderator token<input type="password" name="token" value="${esc(token)}" placeholder="Set MODERATOR_TOKEN on Vercel"></label>
+    <button class="main">Open queue</button><a class="btn" href="#">Back to app</a></form>
+    <div id="m"></div>`;
+  const load=async()=>{
+    const t=$('#tf').elements.token.value;
+    $('#m').textContent='Loading…';
     try{
-      await api(b.dataset.m==='proof'?'a=moderate-proof':'a=moderate-review',
-        b.dataset.m==='proof'?{id:Number(b.dataset.id),decision:b.dataset.decision}:{id:Number(b.dataset.id),action:b.dataset.action});
-      moderation();
-    }catch(e){b.textContent=e.message;b.disabled=false}
-  });
+      const d=await api('a=moderation',null,t);
+      sessionStorage.setItem('modToken',t);
+      $('#m').className='';
+      $('#m').innerHTML=`
+        ${d.spikes.length?'<div class="notice"><b>Spike alerts (last 24h)</b><br>'+d.spikes.map(x=>`${esc(x.name)}: ${x.n} reviews, avg ${x.avg_rating} ★`).join('<br>')+'</div>':''}
+        <h3>Pending verification proofs (${d.proofs.length})</h3>
+        <p class="mut small">Check that the bill or order screenshot matches the review. Proof is deleted after your decision.</p>
+        ${d.proofs.map(x=>`<div class="card"><b>${esc(x.restaurant)}</b> · ${esc(x.author)} · ${x.rating} ★<br>
+          <span class="mut">${esc(x.comment||'(no comment)')}</span>
+          <div class="media"><img src="${esc(x.image_data)}" alt="Order proof"></div>
+          <button data-m="proof" data-decision="approve" data-id="${x.id}" class="main">Approve verified</button>
+          <button data-m="proof" data-decision="reject" data-id="${x.id}">Reject</button></div>`).join('')||'<p class="mut">None pending.</p>'}
+        <h3>Reported reviews (${d.reported.length})</h3>
+        <p class="mut small">Negative reviews are never removed for being negative — only abuse, fake or off-topic content.</p>
+        ${d.reported.map(x=>`<div class="card"><b>${esc(x.restaurant)}</b> · ${esc(x.author)} · ${x.rating} ★ · ${x.reports} report(s)<br>
+          <span>${esc(x.comment||'(no comment)')}</span><br>
+          <button data-m="review" data-action="dismiss" data-id="${x.id}">Dismiss reports</button>
+          <button data-m="review" data-action="delete" data-id="${x.id}" class="danger">Delete review</button></div>`).join('')||'<p class="mut">No reported reviews.</p>'}`;
+      $$('button[data-m]').forEach(b=>b.onclick=async()=>{
+        b.disabled=true;
+        try{
+          await api(b.dataset.m==='proof'?'a=moderate-proof':'a=moderate-review',
+            b.dataset.m==='proof'?{id:Number(b.dataset.id),decision:b.dataset.decision}:{id:Number(b.dataset.id),action:b.dataset.action},t);
+          load();
+        }catch(e){b.textContent=e.message;b.disabled=false}
+      });
+    }catch(e){$('#m').className='err';$('#m').textContent=e.message}
+  };
+  $('#tf').onsubmit=ev=>{ev.preventDefault();load()};
+  if(token)load();
 }
 
 function route(){
@@ -318,8 +281,7 @@ function route(){
   else if(/^\d+$/.test(h))place(h);
   else home();
 }
-onhashchange=route;
-refreshSession().then(route);
+onhashchange=route;route();
 </script>
 </body>
 </html>
