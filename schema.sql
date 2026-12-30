@@ -1,0 +1,4 @@
+create table if not exists restaurants(id serial primary key, name text not null unique, cuisine text not null, area text not null);
+create table if not exists reviews(id serial primary key, restaurant_id int not null references restaurants(id), author text not null, rating int not null check(rating between 1 and 5), comment text not null default '', media text[] not null default '{}', helpful int not null default 0, reports int not null default 0, ip_hash text not null, created_at timestamptz not null default now());
+create index if not exists reviews_by_restaurant on reviews(restaurant_id, created_at desc);
+insert into restaurants(name,cuisine,area) values ('Punjab Spice House (sample)','North Indian','Model Town'),('Biryani Junction (sample)','Biryani','Sarabha Nagar'),('Cafe Neem (sample)','Cafe','BRS Nagar') on conflict do nothing;
